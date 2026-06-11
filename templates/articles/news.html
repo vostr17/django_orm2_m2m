@@ -1,0 +1,50 @@
+{% extends "articles/base.html" %}
+{% load static %}
+
+{% block title %}Новости{% endblock %}
+
+{% block content %}
+<div class="row">
+  {% for article in object_list %}
+  <div class="col-lg-4 col-sm-6 portfolio-item">
+    <div class="card h-100">
+      {% if article.image %}
+        <a href="#"><img class="card-img-top" src="{% get_media_prefix %}{{ article.image }}" alt="{{ article.title }}"></a>
+      {% endif %}
+      <div class="card-body">
+        <h4 class="card-title">
+          <a href="#">{{ article.title }}</a>
+        </h4>
+        <p class="card-text">{{ article.text|truncatewords:30 }}</p>
+
+        <!-- Блок вывода разделов -->
+        {% if article.has_valid_main_section %}
+          <div class="tags mb-3">
+            {% for section in article.get_ordered_sections %}
+              <span class="badge
+                {% if forloop.first %}
+                  badge-primary
+                {% else %}
+                  badge-secondary
+                {% endif %}
+                rounded-pill">
+                {{ section.name }}
+              </span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <strong>Внимание:</strong> У статьи нет основного раздела!
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endif %}
+
+        <small class="text-muted">
+          Опубликовано: {{ article.published_at|date:"d.m.Y H:i" }}
+        </small>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
